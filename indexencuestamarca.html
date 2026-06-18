@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votación · nombre de la marca de tejidos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#20242c; --ink-soft:#565b66; --paper:#efece4; --card:#faf8f3;
+    --line:#d9d3c5; --accent:#2f5d5a; --gold:#9a7b3f; --bar-track:#e3ddcf;
+    --serif:'Fraunces',Georgia,serif;
+    --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --mono:'DM Mono',ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
+  .wrap{max-width:1000px;margin:0 auto;padding:40px 22px 56px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  h1{font-family:var(--serif);font-weight:500;font-size:38px;line-height:1.05;margin:0 0 8px;letter-spacing:.01em}
+  .sub{color:var(--ink-soft);font-size:15.5px;margin:0;max-width:60ch}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;margin-top:30px;align-items:start}
+  @media(max-width:760px){.grid{grid-template-columns:1fr;gap:24px}h1{font-size:30px}.wrap{padding:30px 18px 44px}}
+  .ptitle{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  .ptitle::after{content:"";flex:1;height:1px;background:var(--line)}
+  label.fld{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+  input[type=text],textarea{width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 13px}
+  input[type=text]:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  textarea{resize:vertical;min-height:56px}
+  .field{margin-bottom:18px}
+  .opts{display:flex;flex-direction:column;gap:11px;margin:0 0 18px}
+  .opt{position:relative;display:block;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px 16px 0;transition:border-color .15s,box-shadow .15s,background .15s}
+  .opt:hover{border-color:#b9b2a0}
+  .opt .name{font-family:var(--serif);font-size:21px;font-weight:500}
+  .opt .desc{font-size:13px;color:var(--ink-soft);margin:3px 0 12px}
+  .opt .selvedge{display:flex;align-items:center;height:17px;border-top:1px dashed var(--line);overflow:hidden;font-family:var(--mono);font-size:8px;letter-spacing:.3em;color:#bcb4a1;text-transform:uppercase;white-space:nowrap}
+  .opt.sel{border-color:var(--accent);background:#fff;box-shadow:inset 0 0 0 1px var(--accent)}
+  .opt.sel .selvedge{color:var(--accent);border-top-color:var(--accent)}
+  .opt .tick{position:absolute;top:14px;right:15px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px}
+  .opt.sel .tick{background:var(--accent);border-color:var(--accent)}
+  .btn{font-family:var(--sans);font-size:15px;font-weight:600;color:#fff;background:var(--accent);border:none;border-radius:10px;padding:13px 24px;cursor:pointer;transition:filter .15s,transform .05s}
+  .btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.99)}
+  .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .toast{font-size:14px;font-weight:500;min-height:20px;margin-top:12px;color:var(--accent)}
+  .results{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .total{font-family:var(--serif);font-size:15px;margin:0 0 16px}.total b{font-size:23px;font-weight:500}
+  .res-row{margin:0 0 14px}
+  .res-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}
+  .res-name{font-family:var(--serif);font-size:16px;font-weight:500}
+  .res-name .lead{font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-left:8px}
+  .res-val{font-size:13px;color:var(--ink-soft);white-space:nowrap}.res-val b{color:var(--ink)}
+  .track{height:9px;background:var(--bar-track);border-radius:6px;overflow:hidden}
+  .fill{height:100%;background:var(--accent);border-radius:6px;width:0;transition:width .5s ease}
+  .fill.lead{background:var(--gold)}
+  .locked{display:flex;gap:10px;align-items:flex-start;color:var(--ink-soft);font-size:13.5px;background:#fff;border:1px dashed var(--line);border-radius:9px;padding:14px}
+  .locked b{color:var(--accent)}
+  .voters{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .voters h4{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px}
+  .vlist{list-style:none;margin:0;padding:0;max-height:200px;overflow:auto}
+  .vlist li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px solid #ece7da}
+  .vlist li:last-child{border-bottom:none}
+  .vlist .who{font-weight:500}.vlist .pick{color:var(--ink-soft);font-family:var(--serif)}
+  .empty{font-size:13px;color:var(--ink-soft);font-style:italic}
+  .footer{margin-top:26px;font-size:11.5px;color:#9a937f;max-width:64ch}
+  .banner{background:#fbf2d9;border:1px solid #e6d28a;color:#7a5e16;border-radius:9px;padding:12px 14px;font-size:13.5px;margin:18px 0}
+  @media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Votación interna · marca de tejidos</p>
+  <h1>Elige el nombre</h1>
+  <p class="sub">Cinco finalistas. Escribe tu nombre, marca tu favorito y envía. El recuento se desbloquea al votar. Puedes cambiar tu voto cuando quieras.</p>
+
+  <div id="banner"></div>
+
+  <div class="grid">
+    <div>
+      <p class="ptitle">Tu voto</p>
+      <div class="field">
+        <label class="fld" for="voter">Tu nombre</label>
+        <input type="text" id="voter" autocomplete="off" placeholder="Ej. Marta R." maxlength="40">
+      </div>
+      <div class="opts" id="opts" role="radiogroup" aria-label="Nombres finalistas"></div>
+      <div class="field">
+        <label class="fld" for="comment">Comentario (opcional)</label>
+        <textarea id="comment" maxlength="200" placeholder="¿Por qué este? ¿Alguna pega?"></textarea>
+      </div>
+      <button class="btn" id="submit">Enviar mi voto</button>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <div>
+      <p class="ptitle">Recuento</p>
+      <div class="results">
+        <p class="total"><b id="total-n">·</b> votos registrados</p>
+        <div id="res"></div>
+        <div class="voters">
+          <h4>Quién ha votado</h4>
+          <ul class="vlist" id="vlist"><li class="empty">Cargando…</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer">Los nombres y votos son visibles para el equipo que abra este panel. No es un voto anónimo ni una urna verificada: sirve para tantear preferencias dentro de la oficina.</p>
+</div>
+
+<script>
+/* ============================================================
+   1) Pega aquí la URL de tu Apps Script (la que acaba en /exec)
+   ============================================================ */
+const API_URL = "https://script.google.com/macros/s/AKfycbxcLhTG5KYSI3kjKCT9aPj45l5GCPP9wWi16xNdERp95UEZy2_v_H8jFmcHeMsV9oDjVQ/exec";
+
+const CANDIDATES = [
+  {id:'Tessuti Valmonte', desc:'Valle + monte; eco del corazón textil alpino.'},
+  {id:'Tessuti Aldèri',   desc:'Apellido noble, limpio e internacional.'},
+  {id:'Tessuti Lanvera',  desc:'Lana vera: la lana verdadera, seleccionada.'},
+  {id:'Drapperia Orvieni',desc:'Aire de casa italiana clásica.'},
+  {id:'Tessuti Marenza',  desc:'Mare: luz y mar del Mediterráneo.'}
+];
+
+const state = { counts:{}, voters:[], total:0, selected:null, revealed:false };
+const $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s||'').replace(/[&<>]/g,function(m){return ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m];}); }
+function toast(msg, ok){ var t=$('toast'); t.textContent=msg; t.style.color = ok===false ? '#b04a3a' : '#2f5d5a'; }
+function configured(){ return API_URL && API_URL.indexOf('PEGA_AQUI') === -1; }
+function selvedge(name){ var t=(name+' · ').toUpperCase(); var o=''; while(o.length<90){o+=t;} return o; }
+
+function renderOpts(){
+  $('opts').innerHTML = CANDIDATES.map(function(c){
+    var sel = state.selected===c.id;
+    return '<label class="opt'+(sel?' sel':'')+'" data-id="'+esc(c.id)+'" role="radio" aria-checked="'+(sel?'true':'false')+'" tabindex="0">'+
+      '<span class="tick">'+(sel?'\u2713':'')+'</span>'+
+      '<div class="name">'+esc(c.id)+'</div>'+
+      '<div class="desc">'+esc(c.desc)+'</div>'+
+      '<div class="selvedge" aria-hidden="true">'+selvedge(c.id)+'</div>'+
+    '</label>';
+  }).join('');
+  Array.prototype.forEach.call($('opts').querySelectorAll('.opt'), function(el){
+    function pick(){ state.selected = el.getAttribute('data-id'); renderOpts(); }
+    el.addEventListener('click', pick);
+    el.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } });
+  });
+}
+
+function renderResults(){
+  $('total-n').textContent = state.total;
+  var res = $('res'), list = $('vlist');
+  if(!state.revealed){
+    res.innerHTML = '<div class="locked"><b>\u2726</b><p style="margin:0">El detalle por nombre se desbloquea cuando emites tu voto, para que los resultados no condicionen tu elección.</p></div>';
+    list.innerHTML = state.voters.length===0
+      ? '<li class="empty">Aún no hay votos.</li>'
+      : state.voters.map(function(v){ return '<li><span class="who">'+esc(v.name)+'</span><span class="pick">voto emitido</span></li>'; }).join('');
+    return;
+  }
+  var max=0; CANDIDATES.forEach(function(c){ var n=state.counts[c.id]||0; if(n>max)max=n; });
+  res.innerHTML = CANDIDATES.map(function(c){
+    var n = state.counts[c.id]||0;
+    var pct = state.total>0 ? Math.round((n/state.total)*100) : 0;
+    var lead = (n>0 && n===max);
+    return '<div class="res-row"><div class="res-head">'+
+      '<span class="res-name">'+esc(c.id)+(lead?'<span class="lead">en cabeza</span>':'')+'</span>'+
+      '<span class="res-val"><b>'+n+'</b> · '+pct+'%</span></div>'+
+      '<div class="track"><div class="fill'+(lead?' lead':'')+'" style="width:'+pct+'%"></div></div></div>';
+  }).join('');
+  list.innerHTML = state.voters.length===0
+    ? '<li class="empty">Aún no hay votos.</li>'
+    : state.voters.map(function(v){
+        var t = v.comment ? ' title="'+esc(v.comment).replace(/"/g,'&quot;')+'"' : '';
+        return '<li'+t+'><span class="who">'+esc(v.name)+'</span><span class="pick">'+esc(v.choice)+'</span></li>';
+      }).join('');
+}
+
+function load(){
+  if(!configured()){
+    $('banner').innerHTML = '<div class="banner">Falta configurar la URL del backend: edita <b>API_URL</b> en index.html con la dirección de tu Apps Script (acaba en /exec).</div>';
+    $('submit').disabled = true; $('vlist').innerHTML='<li class="empty">—</li>'; $('total-n').textContent='0';
+    return;
+  }
+  fetch(API_URL).then(function(r){ return r.json(); }).then(function(d){
+    if(d && d.ok){ state.counts=d.counts||{}; state.voters=d.voters||[]; state.total=d.total||0; renderResults(); }
+    else { toast('No se pudo leer el recuento.', false); }
+  }).catch(function(){ $('vlist').innerHTML='<li class="empty">Sin conexión con el backend.</li>'; });
+}
+
+function submit(){
+  var name = $('voter').value.trim();
+  if(!name){ toast('Escribe tu nombre para votar.', false); $('voter').focus(); return; }
+  if(!state.selected){ toast('Marca uno de los nombres.', false); return; }
+  if(!configured()){ load(); return; }
+  var btn=$('submit'); btn.disabled=true; toast('Guardando…');
+  fetch(API_URL, { method:'POST', body: JSON.stringify({ name:name, choice:state.selected, comment:$('comment').value.trim() }) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      btn.disabled=false;
+      if(d && d.ok){ state.revealed=true; toast(d.updated ? 'Voto actualizado, gracias.' : 'Voto registrado, gracias.'); load(); }
+      else { toast((d && d.error) ? d.error : 'No se pudo guardar.', false); }
+    })
+    .catch(function(){ btn.disabled=false; toast('No se pudo guardar, inténtalo otra vez.', false); });
+}
+
+renderOpts();
+load();
+$('submit').addEventListener('click', submit);
+</script>
+</body>
+</html>
