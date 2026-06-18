@@ -16,13 +16,14 @@
     --mono:'DM Mono',ui-monospace,Menlo,monospace;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55;overflow-x:hidden}
   .wrap{max-width:1000px;margin:0 auto;padding:40px 22px 56px}
   .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
   h1{font-family:var(--serif);font-weight:500;font-size:38px;line-height:1.05;margin:0 0 8px;letter-spacing:.01em}
   .sub{color:var(--ink-soft);font-size:15.5px;margin:0;max-width:60ch}
-  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;margin-top:30px;align-items:start}
-  @media(max-width:760px){.grid{grid-template-columns:1fr;gap:24px}h1{font-size:30px}.wrap{padding:30px 18px 44px}}
+  .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,0.95fr);gap:30px;margin-top:30px;align-items:start}
+  .grid>div{min-width:0}
+  @media(max-width:760px){.grid{grid-template-columns:1fr;gap:24px}h1{font-size:28px}.wrap{padding:28px 16px 44px}.opt .name{font-size:19px}}
   .ptitle{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 14px;display:flex;align-items:center;gap:10px}
   .ptitle::after{content:"";flex:1;height:1px;background:var(--line)}
   label.fld{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
@@ -31,10 +32,11 @@
   textarea{resize:vertical;min-height:56px}
   .field{margin-bottom:18px}
   .opts{display:flex;flex-direction:column;gap:11px;margin:0 0 18px}
-  .opt{position:relative;display:block;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px 16px 0;transition:border-color .15s,box-shadow .15s,background .15s}
+  .opt{position:relative;display:block;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:15px 16px;min-width:0;transition:border-color .15s,box-shadow .15s,background .15s}
   .opt:hover{border-color:#b9b2a0}
   .opt .name{font-family:var(--serif);font-size:21px;font-weight:500}
   .opt .desc{font-size:13px;color:var(--ink-soft);margin:3px 0 12px}
+  .label-mock{display:block;width:100%;height:auto;margin:2px 0 12px}
   .opt .selvedge{display:flex;align-items:center;height:17px;border-top:1px dashed var(--line);overflow:hidden;font-family:var(--mono);font-size:8px;letter-spacing:.3em;color:#bcb4a1;text-transform:uppercase;white-space:nowrap}
   .opt.sel{border-color:var(--accent);background:#fff;box-shadow:inset 0 0 0 1px var(--accent)}
   .opt.sel .selvedge{color:var(--accent);border-top-color:var(--accent)}
@@ -115,11 +117,11 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbxcLhTG5KYSI3kjKCT9aPj45l5GCPP9wWi16xNdERp95UEZy2_v_H8jFmcHeMsV9oDjVQ/exec";
 
 const CANDIDATES = [
-  {id:'Tessuti Valmonte', desc:'Valle + monte; eco del corazón textil alpino.'},
-  {id:'Tessuti Aldèri',   desc:'Apellido noble, limpio e internacional.'},
-  {id:'Tessuti Lanvera',  desc:'Lana vera: la lana verdadera, seleccionada.'},
-  {id:'Drapperia Orvieni',desc:'Aire de casa italiana clásica.'},
-  {id:'Tessuti Marenza',  desc:'Mare: luz y mar del Mediterráneo.'}
+  {id:'Tessuti Valmonte', desc:'Valle + monte; eco del corazón textil alpino.', tagline:"Selezione d'alta sartoria"},
+  {id:'Tessuti Aldèri',   desc:'Apellido noble, limpio e internacional.', tagline:'Tessuti selezionati'},
+  {id:'Tessuti Lanvera',  desc:'Lana vera: la lana verdadera, seleccionada.', tagline:'La lana vera'},
+  {id:'Drapperia Orvieni',desc:'Aire de casa italiana clásica.', tagline:'Drappi scelti'},
+  {id:'Tessuti Marenza',  desc:'Mare: luz y mar del Mediterráneo.', tagline:'Luce del Mediterraneo'}
 ];
 
 const state = { counts:{}, voters:[], total:0, selected:null, revealed:false };
@@ -128,6 +130,16 @@ function esc(s){ return String(s||'').replace(/[&<>]/g,function(m){return ({'&':
 function toast(msg, ok){ var t=$('toast'); t.textContent=msg; t.style.color = ok===false ? '#b04a3a' : '#2f5d5a'; }
 function configured(){ return API_URL && API_URL.indexOf('PEGA_AQUI') === -1; }
 function selvedge(name){ var t=(name+' · ').toUpperCase(); var o=''; while(o.length<90){o+=t;} return o; }
+function labelSVG(name, tagline){
+  var sub = tagline.toUpperCase();
+  return '<svg class="label-mock" viewBox="0 0 560 112" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Etiqueta de muestra: '+esc(name)+'">'+
+    '<rect x="1.5" y="1.5" width="557" height="109" rx="10" fill="#23272f"/>'+
+    '<rect x="11" y="11" width="538" height="90" rx="6" fill="none" stroke="#9a7b3f" stroke-opacity="0.55" stroke-width="1"/>'+
+    '<text x="280" y="52" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="27" fill="#f1ece1">'+esc(name)+'</text>'+
+    '<line x1="232" y1="66" x2="328" y2="66" stroke="#9a7b3f" stroke-width="1"/>'+
+    '<text x="280" y="86" text-anchor="middle" font-family="DM Mono,monospace" font-size="9.5" letter-spacing="2.5" fill="#b8ad92">'+esc(sub)+'</text>'+
+  '</svg>';
+}
 
 function renderOpts(){
   $('opts').innerHTML = CANDIDATES.map(function(c){
@@ -136,6 +148,7 @@ function renderOpts(){
       '<span class="tick">'+(sel?'\u2713':'')+'</span>'+
       '<div class="name">'+esc(c.id)+'</div>'+
       '<div class="desc">'+esc(c.desc)+'</div>'+
+      labelSVG(c.id, c.tagline)+
       '<div class="selvedge" aria-hidden="true">'+selvedge(c.id)+'</div>'+
     '</label>';
   }).join('');
