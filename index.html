@@ -117,12 +117,15 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbxcLhTG5KYSI3kjKCT9aPj45l5GCPP9wWi16xNdERp95UEZy2_v_H8jFmcHeMsV9oDjVQ/exec";
 
 const CANDIDATES = [
-  {id:'Tessuti Valmonte', desc:'Valle + monte; eco del corazón textil alpino.', tagline:"Selezione d'alta sartoria"},
-  {id:'Tessuti Aldèri',   desc:'Apellido noble, limpio e internacional.', tagline:'Tessuti selezionati'},
-  {id:'Tessuti Lanvera',  desc:'Lana vera: la lana verdadera, seleccionada.', tagline:'La lana vera'},
-  {id:'Drapperia Orvieni',desc:'Aire de casa italiana clásica.', tagline:'Drappi scelti'},
-  {id:'Tessuti Marenza',  desc:'Mare: luz y mar del Mediterráneo.', tagline:'Luce del Mediterraneo'}
+  {id:'Tessuti Valmonte', desc:'Valle + monte; eco del corazón textil alpino.'},
+  {id:'Tessuti Aldèri',   desc:'Apellido noble, limpio e internacional.'},
+  {id:'Tessuti Lanvera',  desc:'Lana vera: la lana verdadera, seleccionada.'},
+  {id:'Drapperia Orvieni',desc:'Aire de casa italiana clásica.'},
+  {id:'Tessuti Marenza',  desc:'Mare: luz y mar del Mediterráneo.'}
 ];
+
+// Subtítulo neutro bajo el nombre, igual para todas (cámbialo aquí si quieres otro):
+const SUBTITLE = "Selezione tessile";
 
 const state = { counts:{}, voters:[], total:0, selected:null, revealed:false };
 const $ = function(id){ return document.getElementById(id); };
@@ -130,8 +133,8 @@ function esc(s){ return String(s||'').replace(/[&<>]/g,function(m){return ({'&':
 function toast(msg, ok){ var t=$('toast'); t.textContent=msg; t.style.color = ok===false ? '#b04a3a' : '#2f5d5a'; }
 function configured(){ return API_URL && API_URL.indexOf('PEGA_AQUI') === -1; }
 function selvedge(name){ var t=(name+' · ').toUpperCase(); var o=''; while(o.length<90){o+=t;} return o; }
-function labelSVG(name, tagline){
-  var sub = tagline.toUpperCase();
+function labelSVG(name){
+  var sub = SUBTITLE.toUpperCase();
   return '<svg class="label-mock" viewBox="0 0 560 112" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Etiqueta de muestra: '+esc(name)+'">'+
     '<rect x="1.5" y="1.5" width="557" height="109" rx="10" fill="#23272f"/>'+
     '<rect x="11" y="11" width="538" height="90" rx="6" fill="none" stroke="#9a7b3f" stroke-opacity="0.55" stroke-width="1"/>'+
@@ -148,7 +151,7 @@ function renderOpts(){
       '<span class="tick">'+(sel?'\u2713':'')+'</span>'+
       '<div class="name">'+esc(c.id)+'</div>'+
       '<div class="desc">'+esc(c.desc)+'</div>'+
-      labelSVG(c.id, c.tagline)+
+      labelSVG(c.id)+
       '<div class="selvedge" aria-hidden="true">'+selvedge(c.id)+'</div>'+
     '</label>';
   }).join('');
